@@ -445,11 +445,11 @@ const PLACES = [
     desc:'Sample entry for Computer Laboratory 1. Building, floor and room number to be confirmed from confirmed campus photos and information.',
     where:'Marked on the large grey-green roof building at center-southeast. Exact room to be confirmed.',
     hours:'Open during scheduled laboratory classes (sample — to be confirmed).' },
-  { id:'gym', name:'Gymnasium / Covered Court', short:'Gym / Court', tag:'Facility', icon:'i-gym', pos:[26,5,3],
+  { id:'gym', name:'Gymnasium / Covered Court', short:'Gym / Court', tag:'Facility', icon:'i-gym', pos:[21,5,-4.5],
     desc:'Sample entry for the gymnasium / covered court — PE classes, sports and campus programs.',
     where:'Beside the Athletic Field / Race Track at the northeast of campus.',
     hours:SAMPLE_HOURS },
-  { id:'track', name:'Athletic Field / Race Track', short:'Race Track', tag:'Facility', icon:'i-gym', pos:[19,4.5,-21],
+  { id:'track', name:'Athletic Field / Race Track', short:'Race Track', tag:'Facility', icon:'i-gym', pos:[25,3,-27.5],
     desc:'The EVSU Athletic Field Race Track — the oval track around the northern buildings with the grass field at the northeast, as shown in the campus aerial view.',
     where:'Northeast of campus, inside the oval track ring around the northern buildings, west of Osme\u00f1a Ext.',
     hours:SAMPLE_HOURS },
@@ -966,7 +966,24 @@ flatShape([[-30,34],[30,34],[30,-30],[-30,-30]], 0x37a855, 0.025);         /* la
 flatShape([[-8.6,-25],[-3.4,-25],[-3.4,14],[-8.6,14]], 0xe3d8bd, 0.04);     /* gate path north */
 flatShape([[-26,2],[26,2],[26,-1.4],[-26,-1.4]], 0xded2b4, 0.035);         /* east-west path, center */
 flatShape([[-26,-13],[26,-13],[26,-16],[-26,-16]], 0xded2b4, 0.035);       /* south path */
-flatShape([[24,32],[27.4,32],[27.4,-26],[24,-26]], 0xd8ccb0, 0.035);       /* east walkway by road */
+/* AGIANAN: east-side concrete pathway (pampam pin) — field/track south past the
+   large grey-green building to the gate area, between buildings and Osmena Ext.
+   Shape Y maps to -Z, so first points are the north (field) end. */
+flatShape([[24.05,13.6],[29.15,13.6],[29.95,-24.4],[24.85,-24.4]], 0xa99a76, 0.038); /* dark defined edge */
+flatShape([[24.4,13.2],[28.8,13.2],[29.6,-24],[25.2,-24]], 0xf3ead0, 0.05);          /* light concrete, 4.4 wide */
+(function agiananDetails(){
+  const ang = Math.atan2(25.2-24.4, 37.2);                    /* slight diagonal, like aerial */
+  [-24.45, 28.75].forEach((edgeX,i) => {                      /* edge strips (avg x per side) */
+    const x = i===0 ? 24.78 : 29.18;
+    const strip = box(.24,.07,37.4,0xb7a982,x,.065,5.4,scene,{noCast:true});
+    strip.rotation.y = ang;
+  });
+  for (let z=-10; z<=22; z+=4){                               /* concrete joints across the path */
+    const cx = 26.6 + (z+13.2)*(0.8/37.2);
+    const joint = box(4.35,.045,.16,0xc4b48f,cx,.072,z,scene,{noCast:true});
+    joint.rotation.y = ang;
+  }
+})();
 
 /* Osmena Ext road, east edge, diagonal NE-SW */
 function textPlane(text, w, h, fg, bg, fontPx){
@@ -1007,15 +1024,21 @@ function ellipseDisc(cx, cz, rx, rz, color, y){
   const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 40), mat(color));
   m.rotation.x = -Math.PI/2; m.position.y = y; m.receiveShadow = true; scene.add(m); return m;
 }
-ellipseDisc(19,-21, 11.5, 8.6, 0x3fae57, 0.045);                            /* grass field NE */
-ellipseDisc(19,-21, 8.6, 6.0, 0x47ba60, 0.05);
-ellipseRing(19,-21, 8.6, 6.0, .22, 0xe8f3e2, 0.06);                         /* field line */
-const trackMesh = ellipseRing(0,-20, 31.5, 14.2, 2.7, 0x9a7a5e, 0.055);    /* oval track */
-ellipseRing(0,-20, 30.6, 13.3, .16, 0xf2ead8, 0.065);                       /* lane lines */
-ellipseRing(0,-20, 29.6, 12.3, .16, 0xf2ead8, 0.065);
-trackMesh.userData.place = 'track'; clickable.push(trackMesh);
-const trackLabel = textPlane('Athletic Field', 24, 2.1, 'rgba(255,255,255,.95)', null, 92);
-trackLabel.rotation.x = -Math.PI/2; trackLabel.position.set(20,.09,-20.5); trackLabel.scale.setScalar(.55); scene.add(trackLabel);
+/* FIELD (pampam pin): big, bright, uncovered grass field filling the NE of the oval */
+const fieldOuter = ellipseDisc(20.5,-20.5, 10.9, 10.3, 0x66cc5e, 0.045);
+const fieldInner = ellipseDisc(20.5,-20.5, 9.1, 8.5, 0x7fdd6d, 0.052);
+ellipseDisc(24.5,-15.5, 3.1, 2.0, 0xcbb27e, 0.058);                          /* worn dirt patch, like aerial */
+ellipseRing(20.5,-20.5, 9.1, 8.5, .26, 0xf4fbef, 0.064);                    /* white field boundary */
+ellipseRing(20.5,-20.5, 2.7, 2.7, .2, 0xf4fbef, 0.064);                     /* center circle */
+box(.2,.04,15.5,0xf4fbef,20.5,.062,-20.5,scene,{noCast:true});               /* halfway line */
+const trackMesh = ellipseRing(0,-20, 31.5, 14.2, 2.7, 0x9a7a5e, 0.07);      /* oval track, over field edge */
+ellipseRing(0,-20, 30.6, 13.3, .16, 0xf2ead8, 0.078);                       /* lane lines */
+ellipseRing(0,-20, 29.6, 12.3, .16, 0xf2ead8, 0.078);
+[fieldOuter, fieldInner, trackMesh].forEach(m => { m.userData.place = 'track'; clickable.push(m); });
+const trackLabelShadow = textPlane('Athletic Field', 24, 2.1, 'rgba(0,70,25,.6)', null, 104);
+trackLabelShadow.rotation.x = -Math.PI/2; trackLabelShadow.position.set(22.15,.088,-20.32); trackLabelShadow.scale.setScalar(.92); scene.add(trackLabelShadow);
+const trackLabel = textPlane('Athletic Field', 24, 2.1, 'rgba(255,255,255,.98)', null, 104);
+trackLabel.rotation.x = -Math.PI/2; trackLabel.position.set(22,.095,-20.5); trackLabel.scale.setScalar(.92); scene.add(trackLabel);
 
 /* ---------- trees & bushes ---------- */
 const leafCols = [0x2cb653,0x35c75e,0x239544,0x43d46c,0x27a84b];
@@ -1044,11 +1067,11 @@ function bush(x,z,s){
 }
 /* hero tree left of gate (reference) + clusters between buildings (aerial) */
 tree(-21, 20, 1.12, true);
-tree(17, 20, .95); tree(-27, 8, 1.0); tree(28, 6, .9);
+tree(17, 20, .95); tree(-27, 8, 1.0); tree(31.6, 6, .68);
 [[-2,-1],[3,-3],[-5,-6],[-9,2],[1,6],[-13,-10],[-26,-12],
- [-12,22],[-28,20],[-24,-22],[-14,8],[28,-2],[-29,-2]
+ [-12,22],[-28,20],[-24,-22],[-14,8],[31.6,-3],[-29,-2]
 ].forEach(([x,z],i)=> tree(x,z,.52+((i*37)%10)/55));
-[[-11,7],[12,7],[-24,2],[23,1],[-6,17],[15,18],[26,13],[-27,14],[5,13],[-15,-8]
+[[-11,7],[12,7],[-24,2],[23,1],[-6,17],[15,18],[30.4,13],[-27,14],[5,13],[-15,-8]
 ].forEach(([x,z])=> bush(x,z,.95));
 
 /* ---------- buildings (footprints/roofs follow aerial: grey, grey-green, olive, blue-grey) ---------- */
@@ -1093,11 +1116,11 @@ building(-27,12, 5,3.8,8, 0xc9cfc0,null,.1);
 building(11,4, 13,6.2,17, 0xc0cbb2,'complab',.24);                           /* large grey-green, angled */
 building(-1,12, 11,4.6,6, 0xccd0c8,'clinic',.28);                            /* small grey building */
 building(16,16.5, 20,5.0,7, 0xc4d0ba,null,-.40);                                /* long diagonal south building */
-building(20,21.5, 13,3.6,4.5, 0xb8c4b6,null,-.40);                           /* its annex */
-building(22,12, 7,4.2,9, 0xd0d6c8,null,.15);
+building(19,21.5, 13,3.6,4.5, 0xb8c4b6,null,-.40);                           /* its annex, west of agianan */
+building(20.5,11, 7,4.2,9, 0xd0d6c8,null,.15);                               /* west of agianan */
 /* covered court beside field (red-cream, not blue) */
 (function court(){
-  const g = new THREE.Group(); g.position.set(26,0,3); g.scale.setScalar(.82); g.rotation.y = -.1; scene.add(g);
+  const g = new THREE.Group(); g.position.set(21,0,-4.5); g.scale.setScalar(.68); g.rotation.y = -.1; scene.add(g); /* west of agianan, south of track */
   box(9,3.4,9,0xe9dcc2,0,1.7,0,g);
   const arch = new THREE.Mesh(new THREE.CylinderGeometry(4.7,4.7,9.4,14,1,false,0,Math.PI), mat(0xb5524a));
   arch.rotation.z = Math.PI/2; arch.rotation.y = Math.PI/2;
@@ -1262,7 +1285,7 @@ lamp(-10,20,true); lamp(-2,20,true); lamp(-10,8,false); lamp(-2,8,false); lamp(1
 const PLACES3D = {};
 (window.__EKLIK_PLACES || []).forEach(p => { if (p.pos) PLACES3D[p.id] = new THREE.Vector3(p.pos[0],p.pos[1],p.pos[2]); });
 const isPhone = () => wrap.clientWidth <= 560;
-const DEFAULTS = () => ({ target:new THREE.Vector3(7,0,-4), radius:isPhone()?94:112, theta:0.06, phi:0.66 });
+const DEFAULTS = () => ({ target:new THREE.Vector3(10,0,-3), radius:isPhone()?96:112, theta:0.06, phi:0.66 }); /* framing keeps field+track+agianan+Osmena in view, clear of AGILA */
 const GATE_VIEW = () => ({ target:new THREE.Vector3(-3,3.0,23), radius:isPhone()?52:45, theta:0.10, phi:1.20 });
 let cam = DEFAULTS();
 let tween = null, lastInteract = performance.now(), dragging=false;
